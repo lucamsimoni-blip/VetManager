@@ -1,157 +1,164 @@
-VetManager
+# VetManager
 
-Trabajo Integrador ABP — Programación I / Base de Datos, Módulo Programador, Tecnicatura Superior en Desarrollo de Software (ISPC), comisión COM B2.
+Sistema de escritorio para la gestión de una veterinaria, desarrollado con **Python, Tkinter y MySQL**. Permite administrar clientes, mascotas, veterinarios y turnos desde una interfaz gráfica.
 
-Integrantes
-Luca Simoni — Coordinador / Acceso a datos
-Fernando Quarín — Modelo de datos
-Gustavo García Quintero — Interfaz
-Joaquín Zalazar — Validaciones / Documentación y pruebas
+Proyecto integrador académico de la **Tecnicatura Superior en Desarrollo de Software (ISPC)**.
 
-Sistema de escritorio para la gestión de una veterinaria, desarrollado
-en Python con Tkinter y MySQL. Permite administrar turnos veterinarios y
-gestionar clientes y sus mascotas desde una interfaz gráfica.
-Funcionalidades
-- Visualizar los turnos registrados en una tabla.
-- Agendar nuevos turnos.
-- Editar y eliminar turnos.
-- Buscar turnos por información relacionada con la mascota, el
-  cliente, el veterinario o el estado.
-- Registrar, consultar, modificar y eliminar clientes.
-- Consultar las mascotas asociadas a un cliente.
-- Registrar y administrar mascotas.
-- Seleccionar especies, veterinarios, fechas y horarios desde
-  formularios.
-- Validar algunos datos antes de guardarlos.
-- Mantener la información en una base de datos MySQL.
-Tecnologías utilizadas
-- Python: lógica de la aplicación.
-- Tkinter y ttk: interfaz gráfica de escritorio.
-- MySQL: almacenamiento de los datos.
-- mysql-connector-python: conexión entre Python y MySQL.
-- SQL: creación, consulta y modificación de los registros.
-- Módulo re: validaciones mediante expresiones regulares.
-- Módulo datetime: generación de opciones de fechas y horarios.
-Estructura del proyecto
+## Funcionalidades
+
+- **Turnos:** listar, buscar, agendar, editar y eliminar turnos.
+- **Disponibilidad:** verificar que un veterinario y una mascota no tengan otro turno activo en la misma fecha y hora.
+- **Estados:** gestionar turnos pendientes, atendidos y cancelados. Los turnos cancelados no bloquean el horario.
+- **Clientes:** registrar, consultar, modificar y eliminar clientes.
+- **Mascotas:** administrar mascotas y consultar las asociadas a cada cliente.
+- **Veterinarios:** registrar, consultar, modificar y eliminar profesionales.
+- **Validaciones:** comprobar campos obligatorios, teléfono, correo electrónico, fechas y horarios antes de guardar.
+
+La base de datos también incorpora restricciones para evitar que se asignen dos turnos activos al mismo veterinario o a la misma mascota en el mismo horario.
+
+## Tecnologías
+
+- **Python 3** — lógica de la aplicación.
+- **Tkinter / ttk** — interfaz gráfica.
+- **MySQL** — persistencia de datos.
+- **mysql-connector-python** — conexión de Python con MySQL.
+- **python-dotenv** — lectura de variables de entorno desde un archivo local `.env`.
+- **SQL** — definición de tablas, relaciones, claves foráneas y restricciones.
+
+## Estructura principal
+
+```text
 VetManager/
 ├── main.py
 ├── schemas.sql
+├── requirements.txt
+├── .env.example
+├── .gitignore
 ├── db/
 │   ├── conexion.py
 │   ├── cliente_dao.py
 │   ├── especie_dao.py
 │   ├── mascota_dao.py
-│   └── turno_dao.py
+│   ├── turno_dao.py
+│   └── veterinario_dao.py
 ├── views/
 │   ├── ventana_clientes.py
-│   └── ventana_turnos.py
+│   ├── ventana_turnos.py
+│   └── ventana_veterinarios.py
 └── utils/
     └── validaciones.py
-La estructura anterior representa los archivos principales del
-proyecto que se han utilizado durante su desarrollo. Si el repositorio
-contiene otros archivos, pueden agregarse a este árbol.
+```
 
-Requisitos
+- `main.py`: punto de entrada y ventana principal.
+- `views/`: ventanas y formularios de la interfaz Tkinter.
+- `db/`: conexión con MySQL y módulos DAO (*Data Access Object*) que encapsulan las consultas SQL.
+- `utils/validaciones.py`: validaciones reutilizables de datos ingresados.
+- `schemas.sql`: creación de la base de datos, tablas, relaciones, restricciones y registros de ejemplo.
+
+## Requisitos
+
 - Python 3 instalado.
 - MySQL Server instalado y en ejecución.
-- Una base de datos creada a partir del archivo schemas.sql.
-- El paquete mysql-connector-python.
-Tkinter suele venir incluido en las instalaciones estándar de Python
-para Windows.
-Instalación y ejecución
-1. Clonar el repositorio
-git clone URL_DEL_REPOSITORIO
+- MySQL Workbench o cliente MySQL para ejecutar el script SQL.
+
+En algunas distribuciones de Linux, Tkinter debe instalarse mediante el gestor de paquetes del sistema.
+
+## Instalación y ejecución
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/lucamsimoni-blip/VetManager.git
 cd VetManager
-Reemplazá URL_DEL_REPOSITORIO por la URL real del repositorio.
-2. Crear un entorno virtual (recomendado)
-En Windows, desde la carpeta del proyecto:
+```
+
+### 2. Crear y activar un entorno virtual
+
+**Windows (PowerShell):**
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-Si usás el Símbolo del sistema (CMD), la activación es:
-.venv\Scripts\activate.bat
-3. Instalar la dependencia
+```
+
+**Linux / macOS:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Instalar dependencias
+
+```bash
 python -m pip install -r requirements.txt
-4. Crear la base de datos
-Ejecutá el contenido de schemas.sql en MySQL Workbench o desde el
-cliente de MySQL. El script crea la base vet_manager, las tablas, sus
-relaciones y registros de ejemplo.
-5. Configurar las variables de entorno
+```
 
-Copiá el archivo .env.example y renombrá la copia como .env. Luego
-completá DB_USER y DB_PASSWORD con las credenciales de tu instalación
-local de MySQL. El archivo .env se carga automáticamente al iniciar
-la aplicación y está excluido del repositorio mediante .gitignore.
+### 4. Crear la base de datos
 
-No publiques tus credenciales ni compartas el archivo .env. Por
-seguridad, se recomienda crear en MySQL un usuario específico para
-VetManager con permisos únicamente sobre la base vet_manager, en
-lugar de utilizar root.
+Ejecutá el archivo `schemas.sql` en MySQL Workbench o desde el cliente de MySQL. El script crea la base `vet_manager`, sus tablas, relaciones, restricciones y datos de ejemplo.
 
-6. Ejecutar la aplicación
+> **Importante:** el script contiene sentencias `CREATE TABLE` e inserciones iniciales. Está pensado para preparar una base nueva; no lo ejecutes sobre una instalación que ya contiene esas tablas sin revisar primero su contenido.
+
+### 5. Configurar las credenciales
+
+1. Copiá `.env.example` y creá un archivo llamado `.env` en la raíz del proyecto.
+2. Completá las variables con los datos de tu instalación local de MySQL:
+
+```env
+DB_HOST=127.0.0.1
+DB_USER=tu_usuario_mysql
+DB_PASSWORD=tu_contraseña_mysql
+DB_NAME=vet_manager
+```
+
+La aplicación carga estas variables desde `.env` mediante `python-dotenv`. El archivo `.env` está excluido del repositorio por `.gitignore`.
+
+**Seguridad:** no publiques ni compartas tu archivo `.env`. Para el uso local, es preferible crear un usuario específico de MySQL con permisos únicamente sobre `vet_manager), en lugar de utilizar la cuenta administrativa `root`.
+
+### 6. Ejecutar la aplicación
+
 Desde la carpeta raíz del proyecto:
+
+```bash
 python main.py
-Organización interna
-main.py
-Es el punto de entrada de la aplicación. Crea la ventana principal,
-muestra el turnero, configura los botones de gestión y conecta las
-acciones de la interfaz con las funciones de acceso a datos.
-views/
-Contiene las ventanas y formularios gráficos: - ventana_turnos.py:
-formulario para crear y editar turnos. - ventana_clientes.py: gestión
-de clientes y mascotas.
-db/
-Contiene la conexión con MySQL y las funciones que ejecutan consultas
-SQL: - conexion.py: establece la conexión con la base de datos. -
-cliente_dao.py: operaciones sobre clientes y consulta de mascotas por
-cliente. - especie_dao.py: consulta las especies disponibles. -
-mascota_dao.py: operaciones sobre mascotas y consulta de especies. -
-turno_dao.py: operaciones sobre turnos, consulta de veterinarios,
-reportes y búsquedas.
-utils/
-- validaciones.py: funciones reutilizables para comprobar campos
-  vacíos, formatos básicos de fecha/hora, teléfonos y correos
-  electrónicos.
-schemas.sql
-Define la base de datos, las tablas, las claves primarias, las claves
-foráneas, restricciones y datos iniciales.
-Modelo de datos
-La base de datos incluye cinco tablas principales:
-- cliente: datos de contacto del responsable de la mascota.
-- especie: catálogo de especies.
-- mascota: mascota registrada y referencias a su especie y
-  cliente.
-- veterinario: datos de los profesionales.
-- turno: fecha, hora, motivo, estado y referencias a la mascota
-  y al veterinario.
-Las claves foráneas relacionan los registros y ayudan a mantener la
-integridad de los datos. La tabla turno tiene una restricción única
-sobre la combinación de fecha, hora y veterinario, para impedir que un
-mismo veterinario tenga dos turnos en el mismo horario.
-Flujo general de funcionamiento
-1. La persona usuaria interactúa con una ventana de Tkinter.
-2. La ventana valida los datos básicos ingresados.
-3. La vista llama a una función del módulo DAO correspondiente.
-4. El DAO obtiene una conexión mediante db/conexion.py.
-5. El DAO ejecuta una consulta SQL y confirma los cambios cuando
-   corresponde.
-6. La vista informa el resultado y actualiza la tabla si la operación
-   tuvo éxito.
-Consideraciones
-- Las validaciones de fecha y hora que filtran caracteres no
-  garantizan por sí solas que la fecha u hora sean válidas.
-- Si MySQL rechaza una operación, la interfaz puede mostrar un mensaje
-  general de error; para facilitar el diagnóstico, revisá la salida de
-  la terminal.
-- Antes de presentar o publicar el proyecto, verificá que las
-  credenciales no sean reales ni estén expuestas.
-- Comprobá que las funciones de la vista y del DAO tengan la misma
-  cantidad y orden de parámetros, especialmente en la edición de
-  clientes.
-- El proyecto utiliza registros de ejemplo para facilitar las pruebas.
-  Reemplazalos o quitá el bloque de inserción si necesitás iniciar con
-  una base vacía.
-Estado del proyecto
-Proyecto académico orientado a practicar el desarrollo de una aplicación
-de escritorio, el diseño relacional de una base de datos y la
-integración entre interfaz gráfica, lógica de aplicación y persistencia
-en MySQL.
+```
+
+## Modelo de datos
+
+La base de datos utiliza cinco tablas principales:
+
+| Tabla | Responsabilidad |
+|---|---|
+| `cliente` | Datos de contacto de la persona responsable. |
+| `mascota` | Mascotas y relaciones con cliente y especie. |
+| `especie` | Catálogo de especies. |
+| `veterinario` | Datos de los profesionales. |
+| `turno` | Fecha, hora, motivo, estado y relaciones con mascota y veterinario. |
+
+Las claves foráneas mantienen las relaciones entre las entidades. Las restricciones únicas de la tabla `turno`, junto con las columnas generadas para turnos no cancelados, impiden asignar el mismo horario a un veterinario o a una mascota en más de un turno activo. Al cancelar un turno, ese horario vuelve a quedar disponible.
+
+## Flujo de la aplicación
+
+1. La persona usuaria interactúa con una ventana Tkinter.
+2. La vista realiza validaciones de los datos ingresados.
+3. La vista invoca la operación correspondiente del DAO.
+4. El DAO solicita una conexión a través de `db/conexion.py`.
+5. El DAO ejecuta la consulta SQL y confirma o revierte los cambios cuando corresponde.
+6. La interfaz informa el resultado y actualiza los datos mostrados.
+
+## Consideraciones y alcance actual
+
+- Los horarios se generan en intervalos de 30 minutos, dentro de la franja de atención de 08:00 a 18:30.
+- El formulario ofrece fechas desde el día actual para los próximos 30 días.
+- La validación actual de fechas también se aplica al editar turnos. Por eso, **la edición de turnos históricos puede ser rechazada** si su fecha ya pasó. Es una limitación conocida pendiente de mejorar.
+- Los datos de ejemplo de `schemas.sql` utilizan fechas fijas; al ejecutar el proyecto en otro momento, algunos turnos de ejemplo pueden quedar en el pasado.
+- Si una operación falla, revisá la salida de la terminal para consultar el detalle técnico del error.
+- El proyecto es una aplicación académica de escritorio; no expone actualmente una API REST ni contempla autenticación de usuarios.
+
+## Integrantes
+
+- **Luca Simoni** — Coordinación / Acceso a datos.
+- **Fernando Quarín** — Modelo de datos.
+- **Gustavo García Quintero** — Interfaz.
+- **Joaquín Zalazar** — Validaciones / Documentación y pruebas.
