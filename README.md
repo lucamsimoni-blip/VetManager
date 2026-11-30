@@ -162,3 +162,13 @@ Las claves foráneas mantienen las relaciones entre las entidades. Las restricci
 - **Fernando Quarín** — Modelo de datos.
 - **Gustavo García Quintero** — Interfaz.
 - **Joaquín Zalazar** — Validaciones / Documentación y pruebas.
+
+## Pruebas automatizadas
+
+El proyecto incluye pruebas para las funciones de `utils/validaciones.py`. Estas pruebas no requieren iniciar MySQL ni abrir la interfaz gráfica.
+
+Con el entorno virtual activado e instaladas las dependencias, ejecutá desde la carpeta raíz:
+
+```bash
+python -m pytest -v
+```
