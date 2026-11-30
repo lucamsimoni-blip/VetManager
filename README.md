@@ -114,7 +114,7 @@ DB_NAME=vet_manager
 
 La aplicación carga estas variables desde `.env` mediante `python-dotenv`. El archivo `.env` está excluido del repositorio por `.gitignore`.
 
-**Seguridad:** no publiques ni compartas tu archivo `.env`. Para el uso local, es preferible crear un usuario específico de MySQL con permisos únicamente sobre `vet_manager), en lugar de utilizar la cuenta administrativa `root`.
+**Seguridad:** no publiques ni compartas tu archivo `.env`. Para el uso local, es preferible crear un usuario específico de MySQL con permisos únicamente sobre `vet_manager`, en lugar de utilizar la cuenta administrativa `root`.
 
 ### 6. Ejecutar la aplicación
 
