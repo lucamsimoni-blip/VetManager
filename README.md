@@ -53,7 +53,7 @@ VetManager/
 - `views/`: ventanas y formularios de la interfaz Tkinter.
 - `db/`: conexión con MySQL y módulos DAO (*Data Access Object*) que encapsulan las consultas SQL.
 - `utils/validaciones.py`: validaciones reutilizables de datos ingresados.
-- `schemas.sql`: creación de la base de datos, tablas, relaciones, restricciones y registros de ejemplo.
+- `schemas.sql`: creación de la base de datos, tablas, relaciones, restricciones y registros de ejemplo.\n- `tests/`: pruebas automatizadas de validaciones y operaciones de acceso a datos.
 
 ## Requisitos
 
