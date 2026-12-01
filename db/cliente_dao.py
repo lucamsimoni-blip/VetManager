@@ -19,6 +19,9 @@ def insertar_cliente(nombre, apellido, telefono, email="", direccion=""):
         return True
     except mysql.connector.Error as err:
         print(f"Error al insertar cliente: {err}")
+        
+        if conn:
+            conn.rollback()  # Revertir la transacción en caso de error
         return False
     finally:
         if cursor:
@@ -97,6 +100,9 @@ def actualizar_cliente(id_cliente, nombre, apellido, telefono, email, direccion=
         return True
     except mysql.connector.Error as err:
         print(f"Error al actualizar cliente: {err}")
+        
+        if conn:
+            conn.rollback()  # Revertir la transacción en caso de error
         return False
     finally:
         if cursor:
@@ -118,6 +124,9 @@ def eliminar_cliente(id_cliente):
         return cursor.rowcount > 0
     except mysql.connector.Error as err:
         print(f"Error al eliminar cliente: {err}")
+        
+        if conn:
+            conn.rollback()  # Revertir la transacción en caso de error
         return False
     finally:
         if cursor:
