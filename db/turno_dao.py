@@ -3,11 +3,18 @@ from db.conexion import obtener_conexion
 
 
 def _cerrar_recursos(cursor, conn):
-    """Cierra el cursor y la conexión aunque ocurra un error."""
+    """Cierra cursor y conexión sin interrumpir el manejo de errores."""
     if cursor is not None:
-        cursor.close()
-    if conn is not None and conn.is_connected():
-        conn.close()
+        try:
+            cursor.close()
+        except mysql.connector.Error:
+            pass
+
+    if conn is not None:
+        try:
+            conn.close()
+        except mysql.connector.Error:
+            pass
 
 
 def verificar_disponibilidad_turno(fecha, hora, id_veterinario, id_mascota,
