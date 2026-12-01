@@ -330,3 +330,19 @@ def test_buscar_turnos_devuelve_lista_vacia_si_hay_error(mock_conexion):
     assert buscar_turnos("Toby") == []
     cursor.close.assert_called_once()
     conexion.close.assert_called_once()
+
+
+
+@patch("db.turno_dao.obtener_conexion")
+def test_obtener_veterinarios_cierra_conexion_aunque_falle_cierre_cursor(mock_conexion):
+    conexion = MagicMock()
+    cursor = conexion.cursor.return_value
+    cursor.fetchall.return_value = [(1, "Ana", "Lopez")]
+    cursor.close.side_effect = Error("Error al cerrar cursor")
+    mock_conexion.return_value = conexion
+
+    resultado = obtener_veterinarios()
+
+    assert resultado == [(1, "Ana", "Lopez")]
+    cursor.close.assert_called_once()
+    conexion.close.assert_called_once()
