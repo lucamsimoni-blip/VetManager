@@ -245,3 +245,49 @@ def test_eliminar_cliente_devuelve_false_si_hay_error(mock_obtener_conexion):
     # Comprobamos que se cerraron los recursos
     cursor_mock.close.assert_called_once()
     conexion_mock.close.assert_called_once()
+
+
+@patch("db.cliente_dao.obtener_conexion")
+def test_obtener_mascotas_por_cliente_devuelve_registros(mock_obtener_conexion):
+    conexion_mock = MagicMock()
+    cursor_mock = conexion_mock.cursor.return_value
+    mascotas_esperadas = [
+        (1, "Toby", "Perro"),
+        (2, "Michi", "Gato"),
+    ]
+    cursor_mock.fetchall.return_value = mascotas_esperadas
+    mock_obtener_conexion.return_value = conexion_mock
+
+    resultado = obtener_mascotas_por_cliente(5)
+
+    assert resultado == mascotas_esperadas
+    cursor_mock.execute.assert_called_once_with(
+        """
+            SELECT m.id_mascota, m.nombre, e.nombre AS especie
+            FROM mascota m
+            INNER JOIN especie e ON m.id_especie = e.id_especie
+            WHERE m.id_cliente = %s
+        """,
+        (5,)
+    )
+    cursor_mock.close.assert_called_once()
+    conexion_mock.close.assert_called_once()
+
+
+@patch("db.cliente_dao.obtener_conexion")
+def test_obtener_mascotas_por_cliente_sin_conexion(mock_obtener_conexion):
+    mock_obtener_conexion.return_value = None
+
+    assert obtener_mascotas_por_cliente(5) == []
+
+
+@patch("db.cliente_dao.obtener_conexion")
+def test_obtener_mascotas_por_cliente_devuelve_lista_vacia_si_hay_error(mock_obtener_conexion):
+    conexion_mock = MagicMock()
+    cursor_mock = conexion_mock.cursor.return_value
+    cursor_mock.execute.side_effect = Error("Error SQL simulado")
+    mock_obtener_conexion.return_value = conexion_mock
+
+    assert obtener_mascotas_por_cliente(5) == []
+    cursor_mock.close.assert_called_once()
+    conexion_mock.close.assert_called_once()
