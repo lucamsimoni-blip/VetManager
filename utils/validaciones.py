@@ -22,8 +22,12 @@ def validar_solo_hora(texto):
     return bool(re.match(r'^[0-9:]*$', texto))
 
 
-def validar_fecha(fecha_texto):
-    """Comprueba que la fecha exista y que no sea anterior al día actual."""
+def validar_fecha(fecha_texto, permitir_pasada=False):
+    """
+    Comprueba que la fecha exista y tenga el formato AAAA-MM-DD.
+    Por defecto no permite fechas anteriores a hoy. La opción permitir_pasada
+    se utiliza al editar turnos históricos.
+    """
     try:
         fecha = datetime.strptime(fecha_texto, "%Y-%m-%d").date()
     except ValueError:
@@ -32,7 +36,7 @@ def validar_fecha(fecha_texto):
     if fecha.strftime("%Y-%m-%d") != fecha_texto:
         return False, "La fecha debe tener exactamente el formato AAAA-MM-DD."
 
-    if fecha < date.today():
+    if not permitir_pasada and fecha < date.today():
         return False, "No se pueden agendar turnos en fechas anteriores a hoy."
 
     return True, ""
