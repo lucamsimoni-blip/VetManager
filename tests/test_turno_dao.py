@@ -309,9 +309,37 @@ def test_buscar_turnos_devuelve_resultados(mock_conexion):
 
     assert buscar_turnos("Toby") == esperados
     parametros = cursor.execute.call_args.args[1]
-    assert parametros == ("%Toby%",) * 5
+    assert len(parametros) == 12
+    assert set(parametros) == {"%toby%"}
     cursor.close.assert_called_once()
     conexion.close.assert_called_once()
+
+
+@patch("db.turno_dao.obtener_conexion")
+def test_buscar_turnos_normaliza_espacios_y_busca_todos_los_terminos(mock_conexion):
+    conexion = MagicMock()
+    cursor = conexion.cursor.return_value
+    cursor.fetchall.return_value = []
+    mock_conexion.return_value = conexion
+
+    assert buscar_turnos("  Juan   Perez  ") == []
+    parametros = cursor.execute.call_args.args[1]
+
+    assert len(parametros) == 24
+    assert parametros[:12] == ("%juan%",) * 12
+    assert parametros[12:] == ("%perez%",) * 12
+    consulta = cursor.execute.call_args.args[0]
+    assert consulta.count(" AND ") >= 1
+    assert "t.motivo" in consulta
+    assert "v.apellido" in consulta
+    assert "t.fecha" in consulta
+    assert "t.hora" in consulta
+
+
+@patch("db.turno_dao.obtener_conexion")
+def test_buscar_turnos_criterio_vacio_no_consulta_bd(mock_conexion):
+    assert buscar_turnos("   ") == []
+    mock_conexion.assert_not_called()
 
 
 @patch("db.turno_dao.obtener_conexion")
