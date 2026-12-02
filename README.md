@@ -68,7 +68,7 @@ VetManager/
 ## Requisitos
 
 - Python 3 instalado.
-- MySQL Server instalado y en ejecución.
+- MySQL Server **8.0.16 o superior**, instalado y en ejecución (se utilizan restricciones `CHECK` y columnas generadas).
 - MySQL Workbench o cliente MySQL para ejecutar el script SQL.
 
 En algunas distribuciones de Linux, Tkinter debe instalarse mediante el gestor de paquetes del sistema.
