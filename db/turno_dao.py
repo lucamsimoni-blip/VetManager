@@ -137,6 +137,36 @@ def obtener_reporte_turnos():
         _cerrar_recursos(cursor, conn)
 
 
+def obtener_turno_por_id(id_turno):
+    """Obtiene los datos de un turno usando sus identificadores relacionados."""
+    conn = obtener_conexion()
+    if not conn:
+        return None
+
+    cursor = None
+    try:
+        cursor = conn.cursor()
+        query = """
+            SELECT
+                id_turno,
+                fecha,
+                TIME_FORMAT(hora, '%H:%i') AS hora,
+                id_mascota,
+                id_veterinario,
+                motivo,
+                estado
+            FROM turno
+            WHERE id_turno = %s
+        """
+        cursor.execute(query, (id_turno,))
+        return cursor.fetchone()
+    except mysql.connector.Error as err:
+        print(f"Error al obtener el turno: {err}")
+        return None
+    finally:
+        _cerrar_recursos(cursor, conn)
+
+
 def actualizar_turno(id_turno, fecha, hora, motivo, estado, id_veterinario, id_mascota):
     conn = obtener_conexion()
     if not conn:
