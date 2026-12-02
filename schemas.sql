@@ -103,13 +103,13 @@ CREATE TABLE turno (
 );
 
 INSERT INTO turno (fecha, hora, motivo, estado, id_veterinario, id_mascota) VALUES
-('2026-11-01', '09:00:00', 'Control anual y vacunas', 'Pendiente', 1, 1),
-('2026-11-01', '10:00:00', 'Dolor estomacal', 'Pendiente', 2, 2),
-('2026-11-01', '11:00:00', 'Revisión de ala lastimada', 'Atendido', 8, 3),
-('2026-11-02', '09:30:00', 'Chequeo post-operatorio', 'Pendiente', 3, 4),
-('2026-11-02', '10:30:00', 'Problemas en la piel', 'Cancelado', 4, 5),
-('2026-11-03', '15:00:00', 'Control cardíaco', 'Pendiente', 5, 6),
-('2026-11-03', '16:00:00', 'Infección en el ojo', 'Pendiente', 6, 7),
-('2026-11-04', '09:00:00', 'Consulta general', 'Pendiente', 10, 8),
-('2026-11-04', '10:15:00', 'Control de peso y dieta', 'Pendiente', 10, 9),
-('2026-11-05', '11:30:00', 'Vacunación antirrábica', 'Pendiente', 2, 10);
+(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '09:00:00', 'Control anual y vacunas', 'Pendiente', 1, 1),
+(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '10:00:00', 'Dolor estomacal', 'Pendiente', 2, 2),
+(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '11:00:00', 'Revisión de ala lastimada', 'Atendido', 8, 3),
+(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '09:30:00', 'Chequeo post-operatorio', 'Pendiente', 3, 4),
+(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '10:30:00', 'Problemas en la piel', 'Cancelado', 4, 5),
+(DATE_ADD(CURDATE(), INTERVAL 3 DAY), '15:00:00', 'Control cardíaco', 'Pendiente', 5, 6),
+(DATE_ADD(CURDATE(), INTERVAL 3 DAY), '16:00:00', 'Infección en el ojo', 'Pendiente', 6, 7),
+(DATE_ADD(CURDATE(), INTERVAL 4 DAY), '09:00:00', 'Consulta general', 'Pendiente', 10, 8),
+(DATE_ADD(CURDATE(), INTERVAL 4 DAY), '10:30:00', 'Control de peso y dieta', 'Pendiente', 10, 9),
+(DATE_ADD(CURDATE(), INTERVAL 5 DAY), '11:30:00', 'Vacunación antirrábica', 'Pendiente', 2, 10);
