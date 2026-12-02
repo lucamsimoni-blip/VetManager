@@ -50,6 +50,17 @@ def test_validar_fecha_rechaza_fecha_pasada():
     assert 'anteriores' in mensaje
 
 
+def test_validar_fecha_permite_fecha_pasada_al_editar():
+    fecha = (date.today() - timedelta(days=1)).strftime('%Y-%m-%d')
+    assert validar_fecha(fecha, permitir_pasada=True) == (True, '')
+
+
+def test_validar_fecha_edicion_sigue_rechazando_formato_invalido():
+    valido, mensaje = validar_fecha('2026-02-30', permitir_pasada=True)
+    assert valido is False
+    assert 'válida' in mensaje
+
+
 @pytest.mark.parametrize('texto', ['2026-02-30', '30/11/2026', '2026-1-2', ''])
 def test_validar_fecha_rechaza_fecha_invalida_o_formato_incorrecto(texto):
     valido, mensaje = validar_fecha(texto)
