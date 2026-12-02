@@ -291,3 +291,24 @@ def test_obtener_mascotas_por_cliente_devuelve_lista_vacia_si_hay_error(mock_obt
     assert obtener_mascotas_por_cliente(5) == []
     cursor_mock.close.assert_called_once()
     conexion_mock.close.assert_called_once()
+
+
+
+@patch("db.cliente_dao.obtener_conexion")
+def test_insertar_cliente_cierra_conexion_aunque_falle_cierre_cursor(mock_obtener_conexion):
+    conexion_mock = MagicMock()
+    cursor_mock = conexion_mock.cursor.return_value
+    cursor_mock.close.side_effect = Error("Error al cerrar cursor")
+    mock_obtener_conexion.return_value = conexion_mock
+
+    resultado = insertar_cliente(
+        "Carlos",
+        "Gomez",
+        "3511234567",
+        "carlos@gmail.com",
+        "Centro"
+    )
+
+    assert resultado is True
+    cursor_mock.close.assert_called_once()
+    conexion_mock.close.assert_called_once()
