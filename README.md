@@ -31,6 +31,7 @@ La base de datos también incorpora restricciones para evitar que se asignen dos
 VetManager/
 ├── main.py
 ├── schemas.sql
+├── datos_prueba.sql
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
@@ -45,15 +46,24 @@ VetManager/
 │   ├── ventana_clientes.py
 │   ├── ventana_turnos.py
 │   └── ventana_veterinarios.py
-└── utils/
-    └── validaciones.py
+├── utils/
+│   └── validaciones.py
+└── tests/
+    ├── test_validaciones.py
+    ├── test_cliente_dao.py
+    ├── test_especie_dao.py
+    ├── test_mascota_dao.py
+    ├── test_veterinario_dao.py
+    └── test_turno_dao.py
 ```
 
 - `main.py`: punto de entrada y ventana principal.
 - `views/`: ventanas y formularios de la interfaz Tkinter.
 - `db/`: conexión con MySQL y módulos DAO (*Data Access Object*) que encapsulan las consultas SQL.
 - `utils/validaciones.py`: validaciones reutilizables de datos ingresados.
-- `schemas.sql`: creación de la base de datos, tablas, relaciones, restricciones y registros de ejemplo.\n- `tests/`: pruebas automatizadas de validaciones y operaciones de acceso a datos.
+- `schemas.sql`: creación de la base de datos, tablas, relaciones, restricciones y datos iniciales de ejemplo.
+- `datos_prueba.sql`: carga adicional de datos ficticios para ampliar el entorno de pruebas sin eliminar registros existentes.
+- `tests/`: pruebas automatizadas de validaciones y operaciones de acceso a datos (DAO).
 
 ## Requisitos
 
@@ -98,7 +108,7 @@ python -m pip install -r requirements.txt
 
 Ejecutá el archivo `schemas.sql` en MySQL Workbench o desde el cliente de MySQL. El script crea la base `vet_manager`, sus tablas, relaciones, restricciones y datos de ejemplo.
 
-> **Importante:** el script contiene sentencias `CREATE TABLE` e inserciones iniciales. Está pensado para preparar una base nueva; no lo ejecutes sobre una instalación que ya contiene esas tablas sin revisar primero su contenido.
+> **Importante:** `schemas.sql` está pensado para preparar una base nueva. Crea las tablas e inserta los datos iniciales; no lo ejecutes sobre una instalación que ya contiene esas tablas.
 
 ### 5. Configurar las credenciales
 
@@ -116,7 +126,11 @@ La aplicación carga estas variables desde `.env` mediante `python-dotenv`. El a
 
 **Seguridad:** no publiques ni compartas tu archivo `.env`. Para el uso local, es preferible crear un usuario específico de MySQL con permisos únicamente sobre `vet_manager`, en lugar de utilizar la cuenta administrativa `root`.
 
-### 6. Ejecutar la aplicación
+### 6. Cargar datos adicionales para pruebas (opcional)
+
+Si querés ampliar los registros de ejemplo de una base ya creada, ejecutá `datos_prueba.sql` desde MySQL Workbench después de seleccionar la base `vet_manager`. El script agrega clientes, mascotas, veterinarios y turnos ficticios; no elimina los datos existentes y evita insertar nuevamente los mismos registros de prueba.
+
+### 7. Ejecutar la aplicación
 
 Desde la carpeta raíz del proyecto:
 
@@ -151,8 +165,8 @@ Las claves foráneas mantienen las relaciones entre las entidades. Las restricci
 
 - Los horarios se generan en intervalos de 30 minutos, dentro de la franja de atención de 08:00 a 18:30.
 - El formulario ofrece fechas desde el día actual para los próximos 30 días.
-- La validación actual de fechas también se aplica al editar turnos. Por eso, **la edición de turnos históricos puede ser rechazada** si su fecha ya pasó. Es una limitación conocida pendiente de mejorar.
-- Los datos de ejemplo de `schemas.sql` utilizan fechas fijas; al ejecutar el proyecto en otro momento, algunos turnos de ejemplo pueden quedar en el pasado.
+- Al crear un turno no se permiten fechas pasadas. Al editar un turno existente sí se permite conservar o modificar una fecha histórica.
+- Los turnos de ejemplo de `schemas.sql` utilizan fechas relativas a `CURDATE()` y horarios compatibles con los intervalos de 30 minutos de la interfaz.
 - Si una operación falla, revisá la salida de la terminal para consultar el detalle técnico del error.
 - El proyecto es una aplicación académica de escritorio; no expone actualmente una API REST ni contempla autenticación de usuarios.
 
@@ -165,7 +179,7 @@ Las claves foráneas mantienen las relaciones entre las entidades. Las restricci
 
 ## Pruebas automatizadas
 
-El proyecto incluye pruebas para las funciones de `utils/validaciones.py`. Estas pruebas no requieren iniciar MySQL ni abrir la interfaz gráfica.
+El proyecto incluye pruebas automatizadas para las validaciones y las operaciones DAO. Las pruebas utilizan mocks, por lo que no requieren iniciar MySQL ni abrir la interfaz gráfica.
 
 Con el entorno virtual activado e instaladas las dependencias, ejecutá desde la carpeta raíz:
 
