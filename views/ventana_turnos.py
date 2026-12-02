@@ -83,18 +83,12 @@ def abrir_ventana_nuevo_turno(parent, callback_recargar, datos_turno=None):
             hora_str = ":".join(hora_str.split(":")[:2])
         cb_hor.set(hora_str)
 
-        e_mot.insert(0, datos_turno[6])
-        cb_est.set(datos_turno[7])
+        e_mot.insert(0, datos_turno[5])
+        cb_est.set(datos_turno[6])
 
-        for key in mapa_mascotas:
-            if datos_turno[3] in key:
-                cb_masc.set(key)
-                break
-
-        for key in mapa_vets:
-            if datos_turno[5] in key:
-                cb_vet.set(key)
-                break
+        # Seleccionamos por ID, no por coincidencias parciales de nombres.
+        cb_masc.set(mapa_mascotas_inv.get(datos_turno[3], ""))
+        cb_vet.set(mapa_vets_inv.get(datos_turno[4], ""))
 
     def guardar():
         fecha = cb_fec.get().strip()
