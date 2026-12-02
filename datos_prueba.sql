@@ -107,14 +107,26 @@ FROM (
 INNER JOIN cliente c ON c.telefono = t.telefono
 INNER JOIN mascota m ON m.nombre = t.mascota AND m.id_cliente = c.id_cliente
 INNER JOIN veterinario v ON v.nombre = t.vet_nombre AND v.apellido = t.vet_apellido
+-- Evita volver a insertar exactamente el mismo turno de prueba,
+-- incluso si su estado es Cancelado.
 WHERE NOT EXISTS (
     SELECT 1 FROM turno existente
     WHERE existente.fecha = t.fecha
       AND existente.hora = t.hora
+      AND existente.id_veterinario = v.id_veterinario
+      AND existente.id_mascota = m.id_mascota
+      AND existente.motivo = t.motivo
+      AND existente.estado = t.estado
+)
+-- También evita conflictos con cualquier otro turno activo.
+AND NOT EXISTS (
+    SELECT 1 FROM turno existente
+    WHERE existente.fecha = t.fecha
+      AND existente.hora = t.hora
+      AND existente.estado <> 'Cancelado'
       AND (
-          (existente.id_veterinario = v.id_veterinario AND existente.estado <> 'Cancelado')
-          OR
-          (existente.id_mascota = m.id_mascota AND existente.estado <> 'Cancelado')
+          existente.id_veterinario = v.id_veterinario
+          OR existente.id_mascota = m.id_mascota
       )
 );
 
