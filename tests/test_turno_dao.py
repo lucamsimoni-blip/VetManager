@@ -7,6 +7,7 @@ from db.turno_dao import (
     insertar_turno,
     obtener_veterinarios,
     obtener_reporte_turnos,
+    obtener_turno_por_id,
     actualizar_turno,
     eliminar_turno,
     buscar_turnos,
@@ -346,3 +347,39 @@ def test_obtener_veterinarios_cierra_conexion_aunque_falle_cierre_cursor(mock_co
     assert resultado == [(1, "Ana", "Lopez")]
     cursor.close.assert_called_once()
     conexion.close.assert_called_once()
+
+@patch("db.turno_dao.obtener_conexion")
+def test_obtener_turno_por_id_devuelve_datos_con_ids(mock_conexion):
+    conexion = MagicMock()
+    cursor = conexion.cursor.return_value
+    esperado = (7, "2026-12-10", "10:00", 22, 5, "Control", "Pendiente")
+    cursor.fetchone.return_value = esperado
+    mock_conexion.return_value = conexion
+
+    resultado = obtener_turno_por_id(7)
+
+    assert resultado == esperado
+    cursor.execute.assert_called_once()
+    assert cursor.execute.call_args.args[1] == (7,)
+    cursor.close.assert_called_once()
+    conexion.close.assert_called_once()
+
+
+@patch("db.turno_dao.obtener_conexion")
+def test_obtener_turno_por_id_sin_conexion(mock_conexion):
+    mock_conexion.return_value = None
+
+    assert obtener_turno_por_id(7) is None
+
+
+@patch("db.turno_dao.obtener_conexion")
+def test_obtener_turno_por_id_devuelve_none_si_hay_error(mock_conexion):
+    conexion = MagicMock()
+    cursor = conexion.cursor.return_value
+    cursor.execute.side_effect = Error("Error SQL")
+    mock_conexion.return_value = conexion
+
+    assert obtener_turno_por_id(7) is None
+    cursor.close.assert_called_once()
+    conexion.close.assert_called_once()
+
