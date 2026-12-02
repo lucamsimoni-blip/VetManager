@@ -216,6 +216,17 @@ def eliminar_turno(id_turno):
 
 
 def buscar_turnos(criterio):
+    """
+    Busca turnos por uno o varios términos.
+
+    Cada término debe aparecer en alguno de los campos buscables.
+    Se normalizan los espacios para evitar fallos por espacios repetidos
+    o al principio/final del texto.
+    """
+    criterio_normalizado = " ".join(str(criterio or "").split())
+    if not criterio_normalizado:
+        return []
+
     conn = obtener_conexion()
     if not conn:
         return []
@@ -223,6 +234,37 @@ def buscar_turnos(criterio):
     cursor = None
     try:
         cursor = conn.cursor()
+
+        campos_buscables = (
+            "CAST(t.id_turno AS CHAR)",
+            "CAST(t.fecha AS CHAR)",
+            "TIME_FORMAT(t.hora, '%H:%i')",
+            "m.nombre",
+            "c.nombre",
+            "c.apellido",
+            "CONCAT_WS(' ', c.nombre, c.apellido)",
+            "v.nombre",
+            "v.apellido",
+            "CONCAT_WS(' ', v.nombre, v.apellido)",
+            "t.motivo",
+            "t.estado",
+        )
+
+        # Se genera un grupo OR por término y se unen los grupos con AND.
+        # Así, "Juan Perez" encuentra al cliente aunque sean dos columnas.
+        terminos = criterio_normalizado.split()
+        condiciones = []
+        parametros = []
+
+        for termino in terminos:
+            coincidencias = [
+                "LOWER(COALESCE(" + campo + ", '')) LIKE %s"
+                for campo in campos_buscables
+            ]
+            condiciones.append("(" + " OR ".join(coincidencias) + ")")
+            valor = f"%{termino.lower()}%"
+            parametros.extend([valor] * len(campos_buscables))
+
         query = """
             SELECT
                 t.id_turno,
@@ -237,15 +279,11 @@ def buscar_turnos(criterio):
             JOIN mascota m ON t.id_mascota = m.id_mascota
             JOIN cliente c ON m.id_cliente = c.id_cliente
             JOIN veterinario v ON t.id_veterinario = v.id_veterinario
-            WHERE m.nombre LIKE %s
-               OR c.nombre LIKE %s
-               OR c.apellido LIKE %s
-               OR v.nombre LIKE %s
-               OR t.estado LIKE %s
+            WHERE """ + " AND ".join(condiciones) + """
             ORDER BY t.fecha ASC, t.hora ASC
         """
-        valor = f"%{criterio}%"
-        cursor.execute(query, (valor, valor, valor, valor, valor))
+
+        cursor.execute(query, tuple(parametros))
         return cursor.fetchall()
     except mysql.connector.Error as err:
         print(f"Error al buscar turnos: {err}")
