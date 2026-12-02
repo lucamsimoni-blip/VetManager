@@ -32,8 +32,19 @@ def main():
         if not item_sel:
             messagebox.showwarning("Atención", "Seleccioná un turno de la lista para editar.")
             return
-        datos_turno = tree_turnos.item(item_sel[0], "values")
-        abrir_ventana_nuevo_turno(root, lambda: cargar_turnero_principal(tree_turnos), datos_turno)
+        fila_seleccionada = tree_turnos.item(item_sel[0], "values")
+        id_turno = fila_seleccionada[0]
+        datos_turno = turno_dao.obtener_turno_por_id(id_turno)
+
+        if datos_turno is None:
+            messagebox.showerror("Error", "No se pudieron recuperar los datos del turno.")
+            return
+
+        abrir_ventana_nuevo_turno(
+            root,
+            lambda: cargar_turnero_principal(tree_turnos),
+            datos_turno
+        )
 
     def eliminar_turno_seleccionado():
         item_sel = tree_turnos.selection()
