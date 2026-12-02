@@ -112,7 +112,9 @@ def abrir_ventana_nuevo_turno(parent, callback_recargar, datos_turno=None):
             messagebox.showwarning("Validación", "Debe completar todos los campos del formulario.")
             return
 
-        fecha_valida, mensaje_fecha = validaciones.validar_fecha(fecha)
+        fecha_valida, mensaje_fecha = validaciones.validar_fecha(
+            fecha, permitir_pasada=es_edicion
+        )
         if not fecha_valida:
             messagebox.showwarning("Validación de fecha", mensaje_fecha)
             return
