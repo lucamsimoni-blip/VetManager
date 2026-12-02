@@ -2,6 +2,22 @@ import mysql.connector
 from db.conexion import obtener_conexion
 
 
+def _cerrar_recursos(cursor, conn):
+    """Cierra cursor y conexión aunque falle el cierre del cursor."""
+    if cursor is not None:
+        try:
+            cursor.close()
+        except mysql.connector.Error:
+            pass
+
+    if conn is not None:
+        try:
+            conn.close()
+        except mysql.connector.Error:
+            pass
+
+
+
 def insertar_cliente(nombre, apellido, telefono, email="", direccion=""):
     conn = obtener_conexion()
     if not conn:
@@ -24,9 +40,7 @@ def insertar_cliente(nombre, apellido, telefono, email="", direccion=""):
             conn.rollback()  # Revertir la transacción en caso de error
         return False
     finally:
-        if cursor:
-            cursor.close()
-        conn.close()
+        _cerrar_recursos(cursor, conn)
 
 
 def obtener_clientes():
@@ -49,9 +63,7 @@ def obtener_clientes():
         print(f"Error al obtener clientes: {err}")
         return []
     finally:
-        if cursor:
-            cursor.close()
-        conn.close()
+        _cerrar_recursos(cursor, conn)
 
 
 def obtener_mascotas_por_cliente(id_cliente):
@@ -74,9 +86,7 @@ def obtener_mascotas_por_cliente(id_cliente):
         print(f"Error al obtener mascotas del cliente: {err}")
         return []
     finally:
-        if cursor:
-            cursor.close()
-        conn.close()
+        _cerrar_recursos(cursor, conn)
 
 
 def actualizar_cliente(id_cliente, nombre, apellido, telefono, email, direccion=""):
@@ -105,9 +115,7 @@ def actualizar_cliente(id_cliente, nombre, apellido, telefono, email, direccion=
             conn.rollback()  # Revertir la transacción en caso de error
         return False
     finally:
-        if cursor:
-            cursor.close()
-        conn.close()
+        _cerrar_recursos(cursor, conn)
 
 
 def eliminar_cliente(id_cliente):
@@ -129,6 +137,4 @@ def eliminar_cliente(id_cliente):
             conn.rollback()  # Revertir la transacción en caso de error
         return False
     finally:
-        if cursor:
-            cursor.close()
-        conn.close()
+        _cerrar_recursos(cursor, conn)
